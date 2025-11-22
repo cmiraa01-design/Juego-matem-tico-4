@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto Matemático: De 17 a 18</title>
+    
+    <!-- React y ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        .animate-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONOS ---
+        const Coins = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>);
+        const ArrowRight = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>);
+        const RefreshCw = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>);
+        const Flask = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v7.31"/><path d="M14 2v7.31"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>);
+        const BrainCircuit = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0-1.32 3 2.5 2.5 0 0 0 .02 2 2.5 2.5 0 0 0 0 2 2.5 2.5 0 0 0 1.32 3 2.5 2.5 0 0 0 1.98 3 2.5 2.5 0 0 0 4.96-.46"/><path d="M12 4.5a2.5 2.5 0 0 1 4.96-.46 2.5 2.5 0 0 1 1.98 3 2.5 2.5 0 0 1 1.32 3 2.5 2.5 0 0 1-.02 2 2.5 2.5 0 0 1 0 2 2.5 2.5 0 0 1-1.32 3 2.5 2.5 0 0 1-1.98 3 2.5 2.5 0 0 1-4.96-.46"/><path d="M12 4.5V16"/><path d="M12 9h4.5"/><path d="M12 12h-4.5"/><path d="M12 16h.01"/></svg>);
+        const Settings = ({ size = 24 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>);
+
+        // --- LÓGICA MATEMÁTICA ---
+        const gcd = (a, b) => !b ? a : gcd(b, a % b);
+
+        const solveDiophantine = (addVal, subVal) => {
+            for (let a = 1; a <= 100; a++) {
+                let val = a * addVal;
+                if ((val - 1) > 0 && (val - 1) % subVal === 0) {
+                    return { a: a, b: (val - 1) / subVal };
+                }
+            }
+            return null;
+        };
+
+        // --- MÓDULOS DE LA APP ---
+
+        // 1. JUEGO INTERACTIVO
+        const GameModule = () => {
+            const [tokens, setTokens] = useState(17);
+            const [history, setHistory] = useState([]);
+            const [addRule, setAddRule] = useState(5);
+            const [subRule, setSubRule] = useState(2);
+            const [message, setMessage] = useState('');
+
+            // Reiniciar juego
+            const resetGame = (newAdd = addRule, newSub = subRule) => {
+                setTokens(17);
+                setHistory([]);
+                setMessage('');
+            };
+
+            // Cambiar reglas (resetea el juego para evitar estados inconsistentes)
+            const handleRuleChange = (type, val) => {
+                const num = parseInt(val) || 0;
+                if (type === 'add') {
+                    setAddRule(num);
+                    resetGame(num, subRule);
+                } else {
+                    setSubRule(num);
+                    resetGame(addRule, num);
+                }
+            };
+
+            const handleAction = (type) => {
+                let nextVal;
+                if (type === 'add') nextVal = tokens + addRule;
+                else nextVal = tokens - subRule;
+
+                if (nextVal < 0) {
+                    setMessage('¡Cuidado! No puedes tener fichas negativas.');
+                    return;
+                }
+                // Límite de seguridad visual
+                if (nextVal > 200) {
+                    setMessage('¡Demasiadas fichas! Prueba otra estrategia.');
+                    return;
+                }
+
+                setTokens(nextVal);
+                setHistory([...history, nextVal]);
+                
+                if (nextVal === 18) {
+                    setMessage('🎉 ¡FANTÁSTICO! Has llegado a 18.');
+                } else {
+                    setMessage('');
+                }
+            };
+
+            return (
+                <div className="space-y-6 animate-pop">
+                    {/* Configuración de Reglas */}
+                    <div className="bg-slate-800 text-white p-4 rounded-xl shadow-lg">
+                        <div className="flex items-center gap-2 mb-3 text-slate-300 text-sm font-bold uppercase tracking-wider">
+                            <Settings size={16} /> Configura tus Reglas
+                        </div>
+                        <div className="flex items-center justify-center gap-4">
+                            <div className="text-center">
+                                <label className="block text-xs font-bold text-slate-400 mb-1">SUMAR</label>
+                                <input 
+                                    type="number" min="1"
+                                    value={addRule}
+                                    onChange={(e) => handleRuleChange('add', e.target.value)}
+                                    className="w-20 p-2 rounded-lg text-center font-bold text-xl text-slate-900 bg-white border-2 border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                            </div>
+                            <div className="text-center">
+                                <label className="block text-xs font-bold text-slate-400 mb-1">RESTAR</label>
+                                <input 
+                                    type="number" min="1"
+                                    value={subRule}
+                                    onChange={(e) => handleRuleChange('sub', e.target.value)}
+                                    className="w-20 p-2 rounded-lg text-center font-bold text-xl text-slate-900 bg-white border-2 border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                                />
+                            </div>
+                            <button 
+                                onClick={() => resetGame()} 
+                                className="ml-4 p-3 bg-slate-700 hover:bg-slate-600 rounded-full transition-colors"
+                                title="Reiniciar Partida"
+                            >
+                                <RefreshCw size={20} />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Tablero de Juego */}
+                    <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-slate-100">
+                        <div className="flex flex-col items-center justify-center py-8 bg-slate-50 rounded-xl mb-6 relative overflow-hidden border border-slate-200">
+                            <div className="text-slate-400 font-bold text-xs uppercase tracking-widest mb-2">Fichas en la Mesa</div>
+                            <div className={`text-7xl font-black transition-all duration-300 ${tokens === 18 ? 'text-green-600 scale-110' : 'text-slate-800'}`}>
+                                {tokens}
+                            </div>
+                            <div className="text-slate-400 text-sm mt-2 flex items-center gap-2">
+                                Objetivo: <span className="font-bold text-white bg-slate-800 px-3 py-0.5 rounded-full">18</span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <button 
+                                onClick={() => handleAction('add')}
+                                disabled={tokens === 18}
+                                className="bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center transform active:scale-95 transition-transform"
+                            >
+                                <span>Sumar {addRule}</span>
+                            </button>
+                            <button 
+                                onClick={() => handleAction('sub')}
+                                disabled={tokens === 18}
+                                className="bg-rose-500 hover:bg-rose-600 text-white py-4 rounded-xl font-bold text-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center transform active:scale-95 transition-transform"
+                            >
+                                <span>Restar {subRule}</span>
+                            </button>
+                        </div>
+
+                        {message && (
+                            <div className={`mt-4 p-3 rounded-lg text-center font-bold animate-pop ${tokens === 18 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {message}
+                            </div>
+                        )}
+
+                        {/* Historial */}
+                        {history.length > 0 && (
+                            <div className="mt-6 border-t pt-4">
+                                <p className="text-xs font-bold text-slate-400 uppercase mb-2">Tus movimientos:</p>
+                                <div className="flex flex-wrap gap-2 items-center">
+                                    <span className="px-3 py-1 bg-slate-200 rounded-full text-slate-600 font-mono text-sm font-bold">17</span>
+                                    {history.map((val, i) => (
+                                        <React.Fragment key={i}>
+                                            <ArrowRight size={14} className="text-slate-300" />
+                                            <span className={`px-3 py-1 rounded-full font-mono text-sm font-bold ${val === 18 ? 'bg-green-500 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
+                                                {val}
+                                            </span>
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // 2. LABORATORIO VISUAL
+        const LabModule = () => {
+            const [addVal, setAddVal] = useState(6);
+            const [subVal, setSubVal] = useState(3);
+            
+            // CORRECCIÓN: Permitir que los inputs se vacíen sin forzar 1, pero usar 1 para cálculos internos si es inválido
+            const effectiveAdd = Math.max(1, addVal || 0);
+            const effectiveSub = Math.max(1, subVal || 0);
+            
+            const divisor = gcd(effectiveAdd, effectiveSub);
+            const possible = divisor === 1;
+
+            return (
+                <div className="space-y-6 animate-pop">
+                    <div className="bg-amber-50 border-l-4 border-amber-500 p-6 rounded-r-xl shadow-sm">
+                        <h3 className="font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <Flask className="text-amber-600" />
+                            Laboratorio Visual
+                        </h3>
+                        <p className="text-sm text-amber-800">
+                            Descubre por qué algunas reglas funcionan y otras no. ¿Qué pasa si usas +6 y -3?
+                        </p>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-xl shadow-lg border border-slate-100">
+                         {/* Inputs Lab */}
+                         <div className="flex justify-center items-center gap-4 mb-8">
+                            <div className="text-center">
+                                <label className="block text-xs font-bold text-slate-400 mb-1">SUMAR</label>
+                                <input 
+                                    type="number" min="1"
+                                    value={addVal} 
+                                    onChange={(e) => setAddVal(parseInt(e.target.value) || 0)}
+                                    className="w-20 p-2 rounded-lg border-2 border-blue-200 text-center font-bold text-xl text-blue-600 focus:border-blue-500 outline-none"
+                                />
+                            </div>
+                            <div className="text-center">
+                                <label className="block text-xs font-bold text-slate-400 mb-1">RESTAR</label>
+                                <input 
+                                    type="number" min="1"
+                                    value={subVal} 
+                                    onChange={(e) => setSubVal(parseInt(e.target.value) || 0)}
+                                    className="w-20 p-2 rounded-lg border-2 border-rose-200 text-center font-bold text-xl text-rose-600 focus:border-rose-500 outline-none"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Visualización de la Rejilla */}
+                        <div className="relative h-32 bg-slate-50 rounded-xl border border-slate-200 mb-6 overflow-hidden flex items-center justify-center">
+                            {/* Línea base */}
+                            <div className="absolute w-full h-0.5 bg-slate-300"></div>
+                            
+                            {/* Objetivo 18 */}
+                            <div className="absolute flex flex-col items-center z-0 opacity-50 transform translate-x-16">
+                                <div className="w-0.5 h-4 bg-slate-400 mb-1"></div>
+                                <span className="text-xs font-bold text-slate-400">18</span>
+                            </div>
+
+                            {/* Simulación */}
+                            <div className="flex items-center z-10 gap-16"> 
+                                {/* Inicio 17 */}
+                                <div className="flex flex-col items-center relative">
+                                    <div className="w-8 h-8 bg-blue-600 rounded-full shadow-lg flex items-center justify-center text-white text-xs font-bold ring-4 ring-blue-100">17</div>
+                                    <span className="absolute -top-6 text-xs font-bold text-blue-600 uppercase">Inicio</span>
+                                </div>
+                                
+                                {/* Flecha de Salto (MCD) */}
+                                <div className="absolute h-0.5 bg-amber-400 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" style={{width: '64px'}}>
+                                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-mono font-bold whitespace-nowrap border border-amber-200">
+                                        Salto mínimo = {divisor}
+                                    </div>
+                                </div>
+
+                                {/* Siguiente posible */}
+                                <div className="flex flex-col items-center relative opacity-60">
+                                    <div className="w-6 h-6 bg-slate-400 rounded-full"></div>
+                                    <span className="mt-2 font-bold text-slate-500">{17 + divisor}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="text-center space-y-4">
+                            {possible ? (
+                                <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                                    <h4 className="text-green-700 font-black text-lg">✅ POSIBLE</h4>
+                                    <p className="text-green-600 text-sm">
+                                        Como el M.C.D. es <strong>1</strong>, puedes dar pasos de 1 en 1 y pisar cualquier número, incluido el 18.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                                    <h4 className="text-red-700 font-black text-lg">❌ IMPOSIBLE</h4>
+                                    <p className="text-red-600 text-sm">
+                                        Tus pasos mínimos son de <strong>{divisor}</strong>. 
+                                        <br/>Saltarás del 17 al {17+divisor}, saltándote el 18.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 3. CALCULADORA DE PREDICCIÓN
+        const CalculatorModule = () => {
+            const [addVal, setAddVal] = useState(14);
+            const [subVal, setSubVal] = useState(45);
+            
+            const divisor = gcd(addVal, subVal);
+            const possible = divisor === 1;
+            const solution = possible ? solveDiophantine(addVal, subVal) : null;
+
+            return (
+                <div className="space-y-6 animate-pop">
+                    <div className="bg-indigo-900 text-white p-6 rounded-xl shadow-lg">
+                        <div className="flex items-center gap-3 mb-6">
+                            <BrainCircuit className="text-cyan-400" />
+                            <div>
+                                <h3 className="font-bold text-xl">Calculadora de Predicción</h3>
+                                <p className="text-indigo-300 text-sm">¿Es posible ganar con estos números?</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-indigo-800/50 p-6 rounded-xl mb-6 border border-indigo-700">
+                            <div className="flex items-center gap-4 justify-center">
+                                <div className="text-center">
+                                    <label className="block text-xs font-bold text-indigo-300 mb-1">SUMAR</label>
+                                    <input 
+                                        type="number" min="1"
+                                        value={addVal} onChange={(e) => setAddVal(parseInt(e.target.value)||0)}
+                                        className="w-24 p-2 rounded text-center font-bold text-xl text-slate-900 outline-none focus:ring-4 focus:ring-cyan-400"
+                                    />
+                                </div>
+                                <span className="text-2xl font-bold text-indigo-400">-</span>
+                                <div className="text-center">
+                                    <label className="block text-xs font-bold text-indigo-300 mb-1">RESTAR</label>
+                                    <input 
+                                        type="number" min="1"
+                                        value={subVal} onChange={(e) => setSubVal(parseInt(e.target.value)||0)}
+                                        className="w-24 p-2 rounded text-center font-bold text-xl text-slate-900 outline-none focus:ring-4 focus:ring-cyan-400"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className={`p-4 rounded-lg text-center font-bold border-2 text-lg ${possible ? 'bg-green-900/40 border-green-500 text-green-400' : 'bg-red-900/40 border-red-500 text-red-400'}`}>
+                                {possible ? '✅ SÍ ES POSIBLE' : `❌ IMPOSIBLE (MCD = ${divisor})`}
+                            </div>
+
+                            {possible && solution && (
+                                <div className="bg-white/10 p-4 rounded-lg text-sm font-mono mt-4 backdrop-blur-sm">
+                                    <p className="text-cyan-300 mb-2 text-xs uppercase tracking-wider font-bold">Estrategia Ganadora:</p>
+                                    <div className="text-white text-lg">
+                                        <span className="text-cyan-400 font-bold">{solution.a}</span> veces SUMAR {addVal}<br/>
+                                        <span className="text-rose-400 font-bold">{solution.b}</span> veces RESTAR {subVal}
+                                    </div>
+                                    <div className="mt-3 pt-3 border-t border-white/10 text-xs text-indigo-300">
+                                        Comprobación: ({solution.a} × {addVal}) - ({solution.b} × {subVal}) = 1
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // APP PRINCIPAL
+        function App() {
+            const [tab, setTab] = useState('game');
+
+            return (
+                <div className="min-h-screen bg-slate-50 p-4 font-sans text-slate-800 pb-20">
+                    <div className="max-w-2xl mx-auto">
+                        
+                        <div className="text-center mb-8 pt-6">
+                            <h1 className="text-4xl font-black text-slate-800 mb-2 tracking-tight">Reto 17 <span className="text-blue-600">→</span> 18</h1>
+                            <p className="text-slate-500 font-medium">La Batalla de los Números</p>
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-sm p-1.5 mb-6 flex overflow-x-auto border border-slate-200">
+                            <button 
+                                onClick={() => setTab('game')}
+                                className={`flex-1 py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all ${tab === 'game' ? 'bg-slate-800 text-white shadow-md transform scale-100' : 'text-slate-500 hover:bg-slate-50'}`}
+                            >
+                                <Coins size={18} /> Juego
+                            </button>
+                            <button 
+                                onClick={() => setTab('lab')}
+                                className={`flex-1 py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all ${tab === 'lab' ? 'bg-amber-500 text-white shadow-md transform scale-100' : 'text-slate-500 hover:bg-slate-50'}`}
+                            >
+                                <Flask size={18} /> Laboratorio
+                            </button>
+                            <button 
+                                onClick={() => setTab('oracle')}
+                                className={`flex-1 py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all ${tab === 'oracle' ? 'bg-indigo-600 text-white shadow-md transform scale-100' : 'text-slate-500 hover:bg-slate-50'}`}
+                            >
+                                <BrainCircuit size={18} /> Calculadora
+                            </button>
+                        </div>
+
+                        {tab === 'game' && <GameModule />}
+                        {tab === 'lab' && <LabModule />}
+                        {tab === 'oracle' && <CalculatorModule />}
+
+                        <div className="text-center mt-12 text-xs text-slate-400 font-medium">
+                            Herramienta de Exploración Matemática
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
